@@ -1,0 +1,17 @@
+SELECT 
+    ROUND(LAT_N,4)
+FROM(
+SELECT 
+    *,
+    ROW_NUMBER() OVER(ORDER BY LAT_N) AS RN,
+    CASE
+    WHEN (COUNT(*) OVER() )%2=0 THEN (COUNT(*)OVER()) /2
+    ELSE( COUNT(*)OVER() +1 )/2
+    END
+    AS C
+FROM
+    STATION
+ORDER BY 
+    LAT_N
+)T
+WHERE RN = C
