@@ -25,3 +25,40 @@ WHERE
 ORDER BY
     f.count_challenge DESC,
     h.hacker_id ASC;
+--Improvement for readability
+/*
+Enter your query here.
+*/
+WITH CTE_NUM AS(
+    SELECT
+    hacker_id,
+    count(challenge_id) AS count_challenge
+    FROM
+    Challenges
+    GROUP BY 
+    hacker_id
+)
+SELECT  h.hacker_id,
+        h.name,
+        n.count_challenge
+from
+Hackers h
+JOIN
+ CTE_NUM n 
+ ON
+ h.hacker_id=n.hacker_id
+WHERE
+n.count_challenge = (SELECT MAX(count_challenge) FROM CTE_NUM)
+OR
+n.count_challenge in(
+    SELECT
+    count_challenge
+    FROM
+    CTE_NUM
+    GROUP BY
+    count_challenge
+    HAVING 
+    COUNT(*)=1
+)
+ORDER BY
+n.count_challenge desc,h.hacker_id asc,h.name desc
